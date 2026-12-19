@@ -1,0 +1,293 @@
+# RexStacker by RexSystems
+# Stacks mobs, dropped items and spawners so big servers run with far fewer entities.
+# Text uses MiniMessage (https://docs.advntr.dev/minimessage/format.html). Legacy & codes work too.
+# Mob, item and spawner names below take <amount> and <name>.
+config-version: 1
+
+general:
+  # Worlds where RexStacker stacks nothing.
+  disabled-worlds: []
+  # Show amounts like 1.2k and 3.4M instead of 1,234 and 3,400,000.
+  compact-numbers: false
+
+mobs:
+  enabled: true
+  # Most mobs one stack can hold. Each mob type can have its own value under "overrides".
+  max-stack-size: 250
+  # How far (in blocks) a mob looks for another stack to join.
+  merge-radius: 5.0
+  # How often (in ticks, 20 = 1 second) each stack looks for neighbours to merge with.
+  # Stacks are spread over the interval, so the work is split across ticks.
+  check-interval-ticks: 40
+  # Only merge mobs that can see each other, so mobs don't stack through walls into other rooms.
+  require-line-of-sight: true
+  # Mobs listed here (or only these, with mode: whitelist) are never stacked.
+  types:
+    mode: blacklist
+    list:
+      - VILLAGER
+      - WANDERING_TRADER
+      - ENDER_DRAGON
+      - WITHER
+      - WARDEN
+      - ELDER_GUARDIAN
+      - ALLAY
+      - SNOW_GOLEM
+      - COPPER_GOLEM
+      - CREAKING
+      - SHULKER
+  # Spawn reasons that are never stacked. CUSTOM keeps mobs from other plugins (MythicMobs, bosses) apart.
+  # Full list: https://jd.papermc.io/paper/1.21.1/org/bukkit/event/entity/CreatureSpawnEvent.SpawnReason.html
+  spawn-reasons:
+    mode: blacklist
+    list:
+      - CUSTOM
+      - JOCKEY
+      - MOUNT
+  conditions:
+    # Babies and adults stay in separate stacks unless this is true (babies would grow up instantly).
+    stack-babies-with-adults: false
+    # Mobs a player named with a name tag.
+    stack-named: false
+    # Only stack mobs that hold the same kind of items (a skeleton with a bow and one without stay apart).
+    match-equipment: true
+  # Mobs that have any of these metadata keys are never stacked (NPC plugins, shops).
+  ignore-metadata:
+    - NPC
+    - shopkeeper
+  # Mobs that have any of these persistent data keys are never stacked.
+  ignore-pdc-keys: []
+  # Mobs only stack when these persistent data values are the same, for example mob levels from other plugins.
+  match-pdc-keys:
+    - "levelledmobs:level"
+  name:
+    enabled: true
+    format: "<yellow><amount>x</yellow> <white><name></white>"
+    # true: always shown. false: shown only when a player looks at the mob, like a name tag.
+    always-visible: true
+    # Stacks smaller than this show no name.
+    min-amount: 2
+  death:
+    # SINGLE: one mob dies per kill and the rest of the stack stays.
+    # ALL: the whole stack dies at once.
+    # AMOUNT: "amount" mobs die per kill.
+    mode: SINGLE
+    amount: 5
+    # Damage that kills the whole stack, whatever the mode. Good for mob farms.
+    kill-all-causes:
+      - FALL
+      - LAVA
+      - VOID
+    # Every extra kill rolls the mob's own loot table, so drop chances and Looting work like real kills.
+    # Above this many rolls, the drops are scaled up instead, which keeps big kills cheap.
+    loot-roll-cap: 64
+    # Give experience for every mob that died, not only the first.
+    multiply-experience: true
+  # When a mob turns into another (zombie into drowned, pig hit by lightning), the whole stack turns.
+  transform-whole-stack: true
+  spawner-mobs:
+    # Mobs from spawners stand still and don't look for targets. Saves a lot of CPU on mob farms.
+    # Water still moves them, so farms keep working.
+    disable-ai: false
+  # Settings for one mob type. Keys: enabled, max-stack-size, merge-radius, death-mode, death-amount.
+  overrides:
+    IRON_GOLEM:
+      death-mode: ALL
+    SLIME:
+      max-stack-size: 100
+    MAGMA_CUBE:
+      max-stack-size: 100
+
+items:
+  enabled: true
+  # Items one dropped stack can hold. The ground item shows up to one normal stack.
+  max-stack-size: 100000
+  merge-radius: 3.0
+  check-interval-ticks: 60
+  # Materials that are never stacked past vanilla.
+  blacklist: []
+  # Let mobs and allays pick up items from piles bigger than one normal stack.
+  allow-mob-pickup: false
+  name:
+    enabled: true
+    format: "<white><amount>x</white> <aqua><name></aqua>"
+    always-visible: true
+    # Piles smaller than this show no name.
+    min-amount: 2
+
+spawners:
+  enabled: true
+  max-stack-size: 100
+  # Placing a spawner within this many blocks of a spawner of the same mob adds it to that stack. 0 turns this off.
+  # Right-clicking a spawner with a spawner item always stacks.
+  merge-radius: 3
+  # Spawn all mobs of one spawn cycle as one stack instead of up to 4 single mobs that merge later.
+  pre-stack-spawns: true
+  # Stop spawning when this many mobs of the spawner's type (stacks counted in full) are within 16 blocks. 0 turns this off.
+  max-nearby-mobs: 0
+  silk-touch:
+    # Spawners only drop as items when broken with Silk Touch (rexstacker.spawner.nosilk skips this).
+    required: true
+    # Chance in percent that a spawner broken with Silk Touch drops.
+    chance: 100.0
+    # Also require rexstacker.spawner.silktouch.
+    permission: false
+  # Put picked up spawners straight into the inventory. Anything that doesn't fit drops on the ground.
+  drop-to-inventory: false
+  # Sneak while breaking a stack to pick it all up. Without sneaking one spawner is taken.
+  sneak-breaks-whole-stack: true
+  # Let spawn eggs change the mob of a single spawner. Stacks can never change mob with an egg.
+  allow-egg-change: false
+  explosions:
+    # PROTECT: explosions don't touch spawners. BREAK_ONE: one spawner of the stack breaks. BREAK_ALL: the whole stack breaks.
+    mode: BREAK_ONE
+    # Chance in percent that each spawner broken by an explosion drops as an item.
+    drop-chance: 0.0
+  # Vanilla values every spawner starts from. Upgrades change them.
+  defaults:
+    min-spawn-delay: 200
+    max-spawn-delay: 800
+    spawn-count: 4
+    max-nearby-entities: 6
+    required-player-range: 16
+  item:
+    name: "<yellow><name> Spawner"
+    stacked-name: "<yellow><amount>x <name> Spawner"
+    lore:
+      - "<gray>Spawners: <white><amount>"
+      - "<gray>Speed: <white>level <speed>"
+      - "<gray>Amount: <white>level <spawn_amount>"
+      - "<gray>Range: <white>level <range>"
+  hologram:
+    enabled: true
+    min-amount: 2
+    format: "<yellow><amount>x</yellow> <white><name> Spawner</white>"
+    height: 1.35
+  menu:
+    enabled: true
+    # Open the menu by right-clicking a spawner with an empty hand. Set to true to require sneaking.
+    require-sneak: false
+    title: "<dark_gray><name> Spawner"
+  upgrades:
+    enabled: true
+    # VAULT (money) or EXP_LEVELS.
+    currency: VAULT
+    # Upgrades belong to the spawner block and work for every spawner in its stack.
+    speed:
+      # value: multiplier for the spawn delay (0.8 = 20% faster).
+      levels:
+        - {cost: 10000, value: 0.85}
+        - {cost: 25000, value: 0.7}
+        - {cost: 60000, value: 0.55}
+        - {cost: 150000, value: 0.4}
+    spawn-amount:
+      # value: extra mobs per spawn attempt on top of spawn-count.
+      levels:
+        - {cost: 15000, value: 1}
+        - {cost: 40000, value: 2}
+        - {cost: 100000, value: 3}
+    range:
+      # value: how close (in blocks) a player has to be for the spawner to work.
+      levels:
+        - {cost: 5000, value: 24}
+        - {cost: 15000, value: 32}
+        - {cost: 40000, value: 48}
+
+messages:
+  prefix: "<dark_gray>[<gold>Stacker</gold>]</dark_gray> "
+  no-permission: "<prefix><red>You don't have permission to do that."
+  reloaded: "<prefix><green>RexStacker reloaded."
+  player-not-found: "<prefix><red>That player isn't online."
+  unknown-mob: "<prefix><red>Unknown mob <white>{type}</white>."
+  invalid-number: "<prefix><red><white>{value}</white> isn't a valid number."
+  given: "<prefix><green>Gave <white>{player}</white> {amount}x {name} spawner."
+  spawner-stacked: "<prefix><green>Added {added} spawner(s). This stack now has <white>{amount}</white>."
+  spawner-full: "<prefix><red>This spawner stack is full (<white>{max}</white>)."
+  spawner-type-differs: "<prefix><red>That spawner spawns a different mob."
+  spawner-picked-up: "<prefix><green>Picked up {amount} spawner(s)."
+  spawner-not-dropped: "<prefix><red>The spawner broke without dropping. Use Silk Touch to pick spawners up."
+  spawner-egg-blocked: "<prefix><red>Spawn eggs can't change this spawner."
+  spawner-taken: "<prefix><green>Took 1 spawner out. <white>{amount}</white> left in the stack."
+  spawner-take-last: "<prefix><red>The last spawner has to be broken to pick it up."
+  spawner-added-from-inventory: "<prefix><green>Added {added} spawner(s) from your inventory."
+  spawner-none-in-inventory: "<prefix><red>You have no {name} spawners to add."
+  spawner-gone: "<prefix><red>That spawner isn't there anymore."
+  upgrade-bought: "<prefix><green>Upgraded {upgrade} to level <white>{level}</white>."
+  upgrade-max: "<prefix><red>{upgrade} is already at the highest level."
+  upgrade-no-money: "<prefix><red>You need <white>{cost}</white> for this upgrade."
+  upgrade-no-economy: "<prefix><red>Upgrades need Vault and an economy plugin."
+  cleared: "<prefix><green>Removed <white>{entities}</white> stacks holding <white>{amount}</white> mobs/items."
+  stacked-now: "<prefix><green>Checked every stack in loaded worlds for merging."
+  inspect-entity: "<prefix><gray>{type}: stack of <white>{amount}</white> (max {max})."
+  inspect-spawner: "<prefix><gray>{type} spawner: stack of <white>{amount}</white>, speed {speed}, amount {spawn_amount}, range {range}."
+  inspect-nothing: "<prefix><red>Look at a mob, item or spawner within 6 blocks."
+  stats:
+    - "<gold><bold>RexStacker</bold></gold> <gray>stats"
+    - "<gray>Mob stacks: <white>{mob_stacks}</white> holding <white>{mobs}</white> mobs"
+    - "<gray>Item piles: <white>{item_stacks}</white> holding <white>{items}</white> items"
+    - "<gray>Entities saved: <green>{saved}</green>"
+    - "<gray>Merge checks: <white>{checks}</white>/s, <white>{task_ms}</white> ms/s of server time"
+  help:
+    - "<gold><bold>RexStacker</bold></gold>"
+    - "<yellow>/rexstacker stats</yellow> <gray>- how many entities stacking saves"
+    - "<yellow>/rexstacker inspect</yellow> <gray>- show the stack you're looking at"
+    - "<yellow>/rexstacker give <player> <mob> [amount] [stack]</yellow> <gray>- give spawners"
+    - "<yellow>/rexstacker clear [mobs|items|all] [world]</yellow> <gray>- remove stacks"
+    - "<yellow>/rexstacker stack</yellow> <gray>- merge everything now"
+    - "<yellow>/rexstacker reload</yellow> <gray>- reload the config"
+
+menu-items:
+  info:
+    material: SPAWNER
+    slot: 4
+    name: "<yellow><name> Spawner"
+    lore:
+      - "<gray>Spawners in stack: <white><amount>"
+      - "<gray>Spawn delay: <white><min_delay>-<max_delay> ticks"
+      - "<gray>Mobs per attempt: <white><spawn_count>"
+      - "<gray>Player range: <white><player_range> blocks"
+  speed:
+    material: CLOCK
+    slot: 11
+    name: "<aqua>Speed <gray>(level <level>/<max_level>)"
+    lore:
+      - "<gray>Spawns faster."
+      - "<gray>Next: <white><next>"
+      - "<gray>Cost: <white><cost>"
+      - ""
+      - "<yellow>Click to upgrade"
+  spawn-amount:
+    material: EXPERIENCE_BOTTLE
+    slot: 13
+    name: "<aqua>Amount <gray>(level <level>/<max_level>)"
+    lore:
+      - "<gray>More mobs per spawn."
+      - "<gray>Next: <white><next>"
+      - "<gray>Cost: <white><cost>"
+      - ""
+      - "<yellow>Click to upgrade"
+  range:
+    material: ENDER_EYE
+    slot: 15
+    name: "<aqua>Range <gray>(level <level>/<max_level>)"
+    lore:
+      - "<gray>Works with players further away."
+      - "<gray>Next: <white><next>"
+      - "<gray>Cost: <white><cost>"
+      - ""
+      - "<yellow>Click to upgrade"
+  add:
+    material: HOPPER
+    slot: 21
+    name: "<green>Add spawners"
+    lore:
+      - "<gray>Adds every <name> spawner"
+      - "<gray>from your inventory to this stack."
+  take:
+    material: CHEST
+    slot: 23
+    name: "<gold>Take one spawner"
+    lore:
+      - "<gray>Takes one spawner out of the stack."
+  filler:
+    material: GRAY_STAINED_GLASS_PANE

@@ -1,0 +1,66 @@
+name: RexStacker
+version: '${project.version}'
+main: me.rexsystems.rexStacker.RexStacker
+api-version: '1.21'
+folia-supported: true
+authors: [RexSystems]
+description: Mob, item and spawner stacking with spawner upgrades
+website: https://rexsystems.me
+softdepend: [Vault, PlaceholderAPI]
+
+commands:
+  rexstacker:
+    description: RexStacker admin commands
+    aliases: [rstacker, stacker]
+    usage: /rexstacker [reload|stats|give|inspect|clear|stack]
+
+permissions:
+  rexstacker.*:
+    description: Everything in RexStacker
+    default: op
+    children:
+      rexstacker.admin: true
+      rexstacker.spawner.*: true
+  rexstacker.admin:
+    description: Use every /rexstacker command
+    default: op
+  rexstacker.spawner.*:
+    description: Every spawner permission
+    default: op
+    children:
+      rexstacker.spawner.place: true
+      rexstacker.spawner.stack: true
+      rexstacker.spawner.breakstack: true
+      rexstacker.spawner.silktouch: true
+      rexstacker.spawner.nosilk: true
+      rexstacker.spawner.menu: true
+      rexstacker.spawner.upgrade: true
+      rexstacker.spawner.take: true
+      rexstacker.spawner.changetype: true
+  rexstacker.spawner.place:
+    description: Place spawner items as the mob they hold
+    default: true
+  rexstacker.spawner.stack:
+    description: Add spawners to a spawner of the same mob
+    default: true
+  rexstacker.spawner.breakstack:
+    description: Sneak while breaking to pick up the whole stack at once
+    default: true
+  rexstacker.spawner.silktouch:
+    description: Pick up spawners with Silk Touch (only checked when spawners.silk-touch.permission is true)
+    default: true
+  rexstacker.spawner.nosilk:
+    description: Pick up spawners without Silk Touch
+    default: op
+  rexstacker.spawner.menu:
+    description: Open the spawner menu
+    default: true
+  rexstacker.spawner.upgrade:
+    description: Buy spawner upgrades in the menu
+    default: true
+  rexstacker.spawner.take:
+    description: Take spawners out of a stack from the menu
+    default: true
+  rexstacker.spawner.changetype:
+    description: Change a single spawner's mob with a spawn egg when spawners.allow-egg-change is false
+    default: op
