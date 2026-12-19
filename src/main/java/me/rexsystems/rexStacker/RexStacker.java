@@ -25,7 +25,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class RexStacker extends JavaPlugin {
 
     /** bStats plugin id from bstats.org. 0 keeps metrics off until an id is registered. */
-    private static final int BSTATS_PLUGIN_ID = 0;
+    private static final int BSTATS_PLUGIN_ID = 36149;
 
     private ConfigManager configManager;
     private final StackStats stats = new StackStats();
