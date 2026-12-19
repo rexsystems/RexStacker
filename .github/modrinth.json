@@ -1,0 +1,15 @@
+{
+  "title": "RexStacker",
+  "slug": "rexstacker",
+  "summary": "Mob, item and spawner stacking for Paper, Purpur and Folia. One entity stands for a whole stack, so big mob farms run as a few dozen entities and loot lands as one pile.",
+  "categories": [
+    "optimization",
+    "mobs"
+  ],
+  "loaders": [
+    "paper",
+    "purpur",
+    "folia"
+  ],
+  "min_game_version": "1.21"
+}
