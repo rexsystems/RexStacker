@@ -1,0 +1,26 @@
+{
+  "name": "RexStacker",
+  "repo": "rexsystems/RexStacker",
+  "description": "Mob, item and spawner stacking with spawner upgrades",
+  "category": "gameplay",
+  "keywords": [
+    "stacker",
+    "mobstacker",
+    "spawners",
+    "lag"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
